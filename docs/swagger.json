@@ -1,0 +1,624 @@
+{
+    "swagger": "2.0",
+    "info": {
+        "description": "Generate beautiful city map posters from OpenStreetMap data.\nSized for Instagram posts (1080 × 1350 px).",
+        "title": "Map to Poster API",
+        "contact": {},
+        "version": "1.0"
+    },
+    "basePath": "/",
+    "paths": {
+        "/api/v1/cities": {
+            "get": {
+                "description": "Returns all cities with coordinates that can be used for poster generation (city/country lookup).",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "poster"
+                ],
+                "summary": "List supported cities",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/internal_api.CityResponse"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/features": {
+            "get": {
+                "description": "Returns the Overpass layer options (include_roads, include_water, include_parks, include_railways) and their defaults.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "poster"
+                ],
+                "summary": "List map layer toggles",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/internal_api.MapFeature"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/fonts": {
+            "get": {
+                "description": "Returns fonts that can be used for poster text (font id and display name). Only fonts whose files are present are listed.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "poster"
+                ],
+                "summary": "List available fonts",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/github_com_originalankur_maptoposter_internal_poster.FontMeta"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/frames": {
+            "get": {
+                "description": "Returns all predefined poster size presets",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "frames"
+                ],
+                "summary": "List available frame presets",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/github_com_originalankur_maptoposter_internal_poster.Frame"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/poster": {
+            "post": {
+                "description": "Generates a city map poster. Supports coordinates or city/country lookup. Returns PNG or PDF based on format.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "image/png",
+                    "application/pdf"
+                ],
+                "tags": [
+                    "poster"
+                ],
+                "summary": "Generate a map poster",
+                "parameters": [
+                    {
+                        "description": "Poster parameters",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.PosterRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Poster file (PNG or PDF)",
+                        "schema": {
+                            "type": "file"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/poster/batch": {
+            "post": {
+                "description": "Generates posters for all specified themes and returns a ZIP file.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/zip"
+                ],
+                "tags": [
+                    "poster"
+                ],
+                "summary": "Generate posters for multiple themes",
+                "parameters": [
+                    {
+                        "description": "Batch parameters",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.BatchRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ZIP archive containing posters",
+                        "schema": {
+                            "type": "file"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/themes": {
+            "get": {
+                "description": "Returns all color themes available for poster generation",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "themes"
+                ],
+                "summary": "List available themes",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/internal_api.ThemeResponse"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/themes/{name}": {
+            "get": {
+                "description": "Returns details for a specific color theme",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "themes"
+                ],
+                "summary": "Get a theme by name",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "example": "terracotta",
+                        "description": "Theme name",
+                        "name": "name",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ThemeResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/health": {
+            "get": {
+                "description": "Returns service health status",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "system"
+                ],
+                "summary": "Health check",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_api.HealthResponse"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "github_com_originalankur_maptoposter_internal_poster.FontMeta": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "github_com_originalankur_maptoposter_internal_poster.Frame": {
+            "type": "object",
+            "properties": {
+                "aspect": {
+                    "type": "string",
+                    "example": "4:5"
+                },
+                "description": {
+                    "type": "string",
+                    "example": "Standard Instagram post size"
+                },
+                "height": {
+                    "type": "integer",
+                    "example": 1350
+                },
+                "label": {
+                    "type": "string",
+                    "example": "Instagram Post"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "instagram_post"
+                },
+                "physical_height_mm": {
+                    "type": "number",
+                    "example": 297
+                },
+                "physical_width_mm": {
+                    "type": "number",
+                    "example": 210
+                },
+                "print_dpi": {
+                    "type": "integer",
+                    "example": 300
+                },
+                "width": {
+                    "type": "integer",
+                    "example": 1080
+                }
+            }
+        },
+        "internal_api.BatchRequest": {
+            "type": "object",
+            "properties": {
+                "city": {
+                    "type": "string",
+                    "example": "Paris"
+                },
+                "country": {
+                    "type": "string",
+                    "example": "France"
+                },
+                "display_city": {
+                    "type": "string",
+                    "example": "Paris"
+                },
+                "display_country": {
+                    "type": "string",
+                    "example": "France"
+                },
+                "distance": {
+                    "type": "integer",
+                    "example": 8000
+                },
+                "font": {
+                    "type": "string"
+                },
+                "format": {
+                    "type": "string",
+                    "enum": [
+                        "png",
+                        "pdf"
+                    ]
+                },
+                "frame": {
+                    "type": "string",
+                    "example": "instagram_post"
+                },
+                "height": {
+                    "type": "integer",
+                    "example": 1350
+                },
+                "include_parks": {
+                    "type": "boolean"
+                },
+                "include_railways": {
+                    "type": "boolean"
+                },
+                "include_roads": {
+                    "type": "boolean"
+                },
+                "include_water": {
+                    "type": "boolean"
+                },
+                "lat": {
+                    "type": "number",
+                    "example": 48.8566
+                },
+                "lon": {
+                    "type": "number",
+                    "example": 2.3522
+                },
+                "themes": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "noir",
+                        "terracotta"
+                    ]
+                },
+                "width": {
+                    "type": "integer",
+                    "example": 1080
+                }
+            }
+        },
+        "internal_api.CityResponse": {
+            "type": "object",
+            "properties": {
+                "alt_names": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "country": {
+                    "type": "string",
+                    "example": "France"
+                },
+                "country_code": {
+                    "type": "string",
+                    "example": "FR"
+                },
+                "lat": {
+                    "type": "number",
+                    "example": 48.8566
+                },
+                "lon": {
+                    "type": "number",
+                    "example": 2.3522
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Paris"
+                }
+            }
+        },
+        "internal_api.ErrorResponse": {
+            "type": "object",
+            "properties": {
+                "error": {
+                    "type": "string",
+                    "example": "display_city is required"
+                }
+            }
+        },
+        "internal_api.HealthResponse": {
+            "type": "object",
+            "properties": {
+                "status": {
+                    "type": "string",
+                    "example": "ok"
+                }
+            }
+        },
+        "internal_api.MapFeature": {
+            "type": "object",
+            "properties": {
+                "default": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "description": {
+                    "type": "string"
+                },
+                "key": {
+                    "type": "string",
+                    "example": "include_roads"
+                }
+            }
+        },
+        "internal_api.PosterRequest": {
+            "type": "object",
+            "properties": {
+                "city": {
+                    "type": "string",
+                    "x-nullable": true,
+                    "example": "Paris"
+                },
+                "country": {
+                    "type": "string",
+                    "x-nullable": true,
+                    "example": "France"
+                },
+                "display_city": {
+                    "type": "string",
+                    "example": "Paris"
+                },
+                "display_country": {
+                    "type": "string",
+                    "example": "France"
+                },
+                "distance": {
+                    "type": "integer",
+                    "example": 8000
+                },
+                "font": {
+                    "type": "string",
+                    "example": "roboto"
+                },
+                "format": {
+                    "type": "string",
+                    "enum": [
+                        "png",
+                        "pdf"
+                    ],
+                    "example": "png"
+                },
+                "frame": {
+                    "type": "string",
+                    "example": "instagram_post"
+                },
+                "height": {
+                    "type": "integer",
+                    "example": 1350
+                },
+                "include_parks": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "include_railways": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "include_roads": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "include_water": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "lat": {
+                    "type": "number",
+                    "example": 48.8566
+                },
+                "lon": {
+                    "type": "number",
+                    "example": 2.3522
+                },
+                "theme": {
+                    "type": "string",
+                    "example": "terracotta"
+                },
+                "width": {
+                    "type": "integer",
+                    "example": 1080
+                }
+            }
+        },
+        "internal_api.ThemeResponse": {
+            "type": "object",
+            "properties": {
+                "bg": {
+                    "type": "string",
+                    "example": "#F5EDE4"
+                },
+                "description": {
+                    "type": "string",
+                    "example": "Mediterranean warmth"
+                },
+                "gradient_color": {
+                    "type": "string",
+                    "example": "#F5EDE4"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Terracotta"
+                },
+                "parks": {
+                    "type": "string",
+                    "example": "#E8E0D0"
+                },
+                "railway": {
+                    "type": "string",
+                    "example": "#8B6914"
+                },
+                "road_default": {
+                    "type": "string",
+                    "example": "#D9A08A"
+                },
+                "road_motorway": {
+                    "type": "string",
+                    "example": "#A0522D"
+                },
+                "road_primary": {
+                    "type": "string",
+                    "example": "#B8653A"
+                },
+                "road_residential": {
+                    "type": "string",
+                    "example": "#E5C4B0"
+                },
+                "road_secondary": {
+                    "type": "string",
+                    "example": "#C9846A"
+                },
+                "road_tertiary": {
+                    "type": "string",
+                    "example": "#D9A08A"
+                },
+                "text": {
+                    "type": "string",
+                    "example": "#8B4513"
+                },
+                "water": {
+                    "type": "string",
+                    "example": "#A8C4C4"
+                }
+            }
+        }
+    }
+}

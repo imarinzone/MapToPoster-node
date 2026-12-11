@@ -1,0 +1,437 @@
+basePath: /
+definitions:
+  github_com_originalankur_maptoposter_internal_poster.FontMeta:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  github_com_originalankur_maptoposter_internal_poster.Frame:
+    properties:
+      aspect:
+        example: "4:5"
+        type: string
+      description:
+        example: Standard Instagram post size
+        type: string
+      height:
+        example: 1350
+        type: integer
+      label:
+        example: Instagram Post
+        type: string
+      name:
+        example: instagram_post
+        type: string
+      physical_height_mm:
+        example: 297
+        type: number
+      physical_width_mm:
+        example: 210
+        type: number
+      print_dpi:
+        example: 300
+        type: integer
+      width:
+        example: 1080
+        type: integer
+    type: object
+  internal_api.BatchRequest:
+    properties:
+      city:
+        example: Paris
+        type: string
+      country:
+        example: France
+        type: string
+      display_city:
+        example: Paris
+        type: string
+      display_country:
+        example: France
+        type: string
+      distance:
+        example: 8000
+        type: integer
+      font:
+        type: string
+      format:
+        enum:
+        - png
+        - pdf
+        type: string
+      frame:
+        example: instagram_post
+        type: string
+      height:
+        example: 1350
+        type: integer
+      include_parks:
+        type: boolean
+      include_railways:
+        type: boolean
+      include_roads:
+        type: boolean
+      include_water:
+        type: boolean
+      lat:
+        example: 48.8566
+        type: number
+      lon:
+        example: 2.3522
+        type: number
+      themes:
+        example:
+        - noir
+        - terracotta
+        items:
+          type: string
+        type: array
+      width:
+        example: 1080
+        type: integer
+    type: object
+  internal_api.CityResponse:
+    properties:
+      alt_names:
+        items:
+          type: string
+        type: array
+      country:
+        example: France
+        type: string
+      country_code:
+        example: FR
+        type: string
+      lat:
+        example: 48.8566
+        type: number
+      lon:
+        example: 2.3522
+        type: number
+      name:
+        example: Paris
+        type: string
+    type: object
+  internal_api.ErrorResponse:
+    properties:
+      error:
+        example: display_city is required
+        type: string
+    type: object
+  internal_api.HealthResponse:
+    properties:
+      status:
+        example: ok
+        type: string
+    type: object
+  internal_api.MapFeature:
+    properties:
+      default:
+        example: true
+        type: boolean
+      description:
+        type: string
+      key:
+        example: include_roads
+        type: string
+    type: object
+  internal_api.PosterRequest:
+    properties:
+      city:
+        example: Paris
+        type: string
+        x-nullable: true
+      country:
+        example: France
+        type: string
+        x-nullable: true
+      display_city:
+        example: Paris
+        type: string
+      display_country:
+        example: France
+        type: string
+      distance:
+        example: 8000
+        type: integer
+      font:
+        example: roboto
+        type: string
+      format:
+        enum:
+        - png
+        - pdf
+        example: png
+        type: string
+      frame:
+        example: instagram_post
+        type: string
+      height:
+        example: 1350
+        type: integer
+      include_parks:
+        example: true
+        type: boolean
+      include_railways:
+        example: true
+        type: boolean
+      include_roads:
+        example: true
+        type: boolean
+      include_water:
+        example: true
+        type: boolean
+      lat:
+        example: 48.8566
+        type: number
+      lon:
+        example: 2.3522
+        type: number
+      theme:
+        example: terracotta
+        type: string
+      width:
+        example: 1080
+        type: integer
+    type: object
+  internal_api.ThemeResponse:
+    properties:
+      bg:
+        example: '#F5EDE4'
+        type: string
+      description:
+        example: Mediterranean warmth
+        type: string
+      gradient_color:
+        example: '#F5EDE4'
+        type: string
+      name:
+        example: Terracotta
+        type: string
+      parks:
+        example: '#E8E0D0'
+        type: string
+      railway:
+        example: '#8B6914'
+        type: string
+      road_default:
+        example: '#D9A08A'
+        type: string
+      road_motorway:
+        example: '#A0522D'
+        type: string
+      road_primary:
+        example: '#B8653A'
+        type: string
+      road_residential:
+        example: '#E5C4B0'
+        type: string
+      road_secondary:
+        example: '#C9846A'
+        type: string
+      road_tertiary:
+        example: '#D9A08A'
+        type: string
+      text:
+        example: '#8B4513'
+        type: string
+      water:
+        example: '#A8C4C4'
+        type: string
+    type: object
+info:
+  contact: {}
+  description: |-
+    Generate beautiful city map posters from OpenStreetMap data.
+    Sized for Instagram posts (1080 × 1350 px).
+  title: Map to Poster API
+  version: "1.0"
+paths:
+  /api/v1/cities:
+    get:
+      description: Returns all cities with coordinates that can be used for poster
+        generation (city/country lookup).
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/internal_api.CityResponse'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      summary: List supported cities
+      tags:
+      - poster
+  /api/v1/features:
+    get:
+      description: Returns the Overpass layer options (include_roads, include_water,
+        include_parks, include_railways) and their defaults.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/internal_api.MapFeature'
+            type: array
+      summary: List map layer toggles
+      tags:
+      - poster
+  /api/v1/fonts:
+    get:
+      description: Returns fonts that can be used for poster text (font id and display
+        name). Only fonts whose files are present are listed.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/github_com_originalankur_maptoposter_internal_poster.FontMeta'
+            type: array
+      summary: List available fonts
+      tags:
+      - poster
+  /api/v1/frames:
+    get:
+      description: Returns all predefined poster size presets
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/github_com_originalankur_maptoposter_internal_poster.Frame'
+            type: array
+      summary: List available frame presets
+      tags:
+      - frames
+  /api/v1/poster:
+    post:
+      consumes:
+      - application/json
+      description: Generates a city map poster. Supports coordinates or city/country
+        lookup. Returns PNG or PDF based on format.
+      parameters:
+      - description: Poster parameters
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/internal_api.PosterRequest'
+      produces:
+      - image/png
+      - application/pdf
+      responses:
+        "200":
+          description: Poster file (PNG or PDF)
+          schema:
+            type: file
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      summary: Generate a map poster
+      tags:
+      - poster
+  /api/v1/poster/batch:
+    post:
+      consumes:
+      - application/json
+      description: Generates posters for all specified themes and returns a ZIP file.
+      parameters:
+      - description: Batch parameters
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/internal_api.BatchRequest'
+      produces:
+      - application/zip
+      responses:
+        "200":
+          description: ZIP archive containing posters
+          schema:
+            type: file
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      summary: Generate posters for multiple themes
+      tags:
+      - poster
+  /api/v1/themes:
+    get:
+      description: Returns all color themes available for poster generation
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/internal_api.ThemeResponse'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      summary: List available themes
+      tags:
+      - themes
+  /api/v1/themes/{name}:
+    get:
+      description: Returns details for a specific color theme
+      parameters:
+      - description: Theme name
+        example: terracotta
+        in: path
+        name: name
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_api.ThemeResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/internal_api.ErrorResponse'
+      summary: Get a theme by name
+      tags:
+      - themes
+  /health:
+    get:
+      description: Returns service health status
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/internal_api.HealthResponse'
+      summary: Health check
+      tags:
+      - system
+swagger: "2.0"

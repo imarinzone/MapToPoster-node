@@ -1,0 +1,20 @@
+.git
+.gitignore
+.air.toml
+.env
+.env.*
+bin
+dist
+coverage.*
+*.out
+*.log
+node_modules
+vendor
+
+# Go build cache / editor junk
+.vscode
+.idea
+.DS_Store
+
+# Local docs and artifacts that aren't needed in the build context
+tmp
