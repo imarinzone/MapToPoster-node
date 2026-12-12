@@ -1,4 +1,8 @@
 {
   "name": "MapToPoster",
-  "description": "Generate city map posters from OpenStreetMap data with 17 color themes, multiple print/social frames, and interactive Swagger API documentation."
+  "description": "Generate city map posters from OpenStreetMap data with 17 color themes, multiple print/social frames, and interactive Swagger API documentation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }
